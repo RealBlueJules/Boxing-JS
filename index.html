@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>K.O. METRICS ARCADE - IA Pose Tracking</title>
+    <title>K.O.</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,7 +184,7 @@
 
     <div id="rgbFlashLayer" class="fixed inset-0 pointer-events-none opacity-0 z-40 transition-opacity duration-200"></div>
 
-    <audio id="bgMusic" src="tebastyson.mp3" loop preload="auto"></audio>
+    <audio id="bgMusic" preload="auto"></audio>
     <audio id="winPrizeAudio" src="winprize.mp3" preload="auto"></audio>
 
     <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl glass-panel mb-3 relative z-10">
@@ -220,6 +220,12 @@
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                 </svg>
                 <span>Récords</span>
+            </button>
+
+            <button id="nextTrackBtn" class="p-2.5 bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700 rounded-xl text-slate-300 transition-all" title="Siguiente canción">
+                <svg class="w-5 h-5 theme-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                </svg>
             </button>
 
             <button id="audioToggleBtn" class="p-2.5 bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700 rounded-xl text-slate-300 transition-all" title="Silenciar / Activar sonido">
@@ -445,7 +451,7 @@
                 "¡LO MANDASTE A DORMIR SIN CENA! 💥",
                 "¡Llamen a una ambulancia... pero no para ti! 🚑",
                 "¡Ese golpe reinició el Wi-Fi! 📡",
-                "¡Al canelo no le han sabido pegar ! 🏆",
+                "¡Al canelo no le han sabido pegar! 🏆",
                 "¡Casi rompes la pantalla, tranquilo Tyson! 🦍"
             ]
         };
@@ -455,11 +461,32 @@
             return list[Math.floor(Math.random() * list.length)];
         }
 
+        const SOUNDTRACK_LIST = [
+            "tebastyson.mp3",
+            "pelea.mp3",
+            "pelea2.mp3",
+            "pelea3.mp3"
+        ];
+        let currentTrackIndex = Math.floor(Math.random() * SOUNDTRACK_LIST.length);
+
         const bgMusic = document.getElementById('bgMusic');
         const winPrizeAudio = document.getElementById('winPrizeAudio');
         const BG_BASE_VOLUME = 0.22;
+        bgMusic.src = SOUNDTRACK_LIST[currentTrackIndex];
         bgMusic.volume = BG_BASE_VOLUME;
         winPrizeAudio.volume = 1.0;
+
+        function playNextTrack() {
+            currentTrackIndex = (currentTrackIndex + 1) % SOUNDTRACK_LIST.length;
+            bgMusic.src = SOUNDTRACK_LIST[currentTrackIndex];
+            bgMusic.load();
+            if (!sound.muted) {
+                bgMusic.play().catch(() => {});
+            }
+        }
+
+        bgMusic.addEventListener('ended', playNextTrack);
+        bgMusic.addEventListener('error', playNextTrack);
 
         winPrizeAudio.addEventListener('ended', () => {
             bgMusic.volume = BG_BASE_VOLUME;
@@ -483,7 +510,7 @@
             playWinPrize() {
                 if (this.muted) return;
                 this.init();
-                bgMusic.volume = 0.05;
+                bgMusic.volume = 0.04;
                 winPrizeAudio.currentTime = 0;
                 winPrizeAudio.play().catch(() => {
                     bgMusic.volume = BG_BASE_VOLUME;
@@ -1206,6 +1233,10 @@
         document.getElementById('thresholdSlider').addEventListener('input', e => {
             state.threshold = parseInt(e.target.value);
             document.getElementById('thresholdVal').textContent = `${state.threshold}%`;
+        });
+        document.getElementById('nextTrackBtn').addEventListener('click', () => {
+            sound.init();
+            playNextTrack();
         });
         document.getElementById('audioToggleBtn').addEventListener('click', () => {
             sound.muted = !sound.muted;
