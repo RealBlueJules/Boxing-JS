@@ -138,7 +138,6 @@
         }
         .shake-heavy { animation: screenShake 0.35s ease-in-out; }
 
-        /* PARPADEO RGB PARA PUNTUACIÓN MÁXIMA 999 */
         @keyframes rgbOverlayFlash {
             0%   { background-color: rgba(255, 0, 85, 0.32); }
             20%  { background-color: rgba(255, 170, 0, 0.32); }
@@ -181,17 +180,13 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between p-2 md:p-4">
 
-    <!-- TINTE OSCURO SUAVE PARA EL BACKGROUND -->
     <div class="fixed inset-0 bg-overlay -z-10"></div>
 
-    <!-- CAPA DE PARPADEO RGB (999) -->
     <div id="rgbFlashLayer" class="fixed inset-0 pointer-events-none opacity-0 z-40 transition-opacity duration-200"></div>
 
-    <!-- SOUNDTRACK DE FONDO Y EFECTO DE PREMIO 999 -->
     <audio id="bgMusic" src="tebastyson.mp3" loop preload="auto"></audio>
     <audio id="winPrizeAudio" src="winprize.mp3" preload="auto"></audio>
 
-    <!-- HEADER NAVBAR -->
     <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl glass-panel mb-3 relative z-10">
         <div class="flex items-center space-x-3">
             <div class="p-2.5 theme-btn-primary rounded-xl">
@@ -203,12 +198,11 @@
                 <h1 class="font-orbitron font-extrabold text-lg md:text-xl tracking-wider theme-title">
                     K.O. METRICS ARCADE
                 </h1>
-                <p class="text-xs text-slate-300 font-medium">Rastreo de Golpes con IA (MediaPipe Pose)</p>
+                <p class="text-xs text-slate-300 font-medium">Rastreo 3D Biomecánico (MediaPipe Pose Full)</p>
             </div>
         </div>
 
         <div class="flex items-center gap-2 md:gap-3">
-            <!-- Botón para alternar fondo y estilo neón -->
             <button id="toggleBgBtn" class="flex items-center gap-1.5 px-3 py-1.5 theme-chip border rounded-xl font-orbitron text-xs font-bold transition-all" title="Cambiar escenario y tema">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -239,45 +233,38 @@
         </div>
     </header>
 
-    <!-- MAIN APPLICATION WORKSPACE -->
     <main class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto relative z-10">
         
-        <!-- CAMERA VIEWPORT & HUD OVERLAYS -->
         <div class="lg:col-span-8 flex flex-col items-center justify-center relative">
             <div id="videoCard" class="relative w-full aspect-[4/3] bg-slate-900/75 rounded-2xl overflow-hidden border-2 theme-border shadow-2xl flex items-center justify-center">
                 
                 <video id="webcam" class="hidden" playsinline muted autoplay></video>
                 <canvas id="mainCanvas" class="w-full h-full object-cover block"></canvas>
 
-                <!-- Barra de tiempo de ventana de golpeo -->
                 <div id="measureTimerContainer" class="absolute top-0 left-0 w-full h-2 bg-slate-950/80 z-20 hidden">
                     <div id="measureTimerBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 w-full"></div>
                 </div>
 
-                <!-- Status Banner Overlay -->
                 <div id="statusBadge" class="absolute top-4 left-3 bg-slate-900/75 backdrop-blur-md border theme-border px-3 py-1.5 rounded-xl text-xs font-medium theme-text flex items-center gap-2 pointer-events-none z-10">
                     <span id="statusPing" class="w-2.5 h-2.5 rounded-full theme-bg-dot animate-ping"></span>
                     <span id="statusText" class="font-orbitron font-bold">Cargando Modelo IA...</span>
                 </div>
 
-                <!-- IA Mode Tag -->
                 <div class="absolute top-4 right-3 bg-slate-900/75 backdrop-blur-md border border-slate-700 px-2.5 py-1 rounded-lg text-[10px] font-mono text-slate-300 pointer-events-none z-10">
-                    <span>MODO: </span><span class="theme-text font-bold">MEDIAPIPE POSE IA</span>
+                    <span>MODO: </span><span class="theme-text font-bold">POSE 3D FULL</span>
                 </div>
 
-                <!-- Live Performance Stats -->
                 <div class="absolute bottom-3 left-3 bg-slate-950/70 backdrop-blur-md px-3 py-1 rounded-lg text-[11px] font-mono text-slate-300 flex gap-3 border border-slate-800 pointer-events-none z-10">
                     <div>FPS: <span id="fpsVal" class="theme-text font-bold">--</span></div>
                     <div>IA: <span id="latencyVal" class="text-emerald-400 font-bold">0 ms</span></div>
+                    <div>CODO: <span id="elbowVal" class="text-amber-400 font-bold">--°</span></div>
                 </div>
 
-                <!-- COUNTDOWN OVERLAY NUMBERS -->
                 <div id="countdownOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/35 backdrop-blur-xs pointer-events-none opacity-0 z-20">
                     <div id="countdownText" class="font-orbitron font-black text-8xl md:text-9xl text-amber-400 text-glow-amber">3</div>
                     <div id="countdownSub" class="font-orbitron font-bold text-lg md:text-xl theme-text uppercase tracking-widest mt-2">¡PREPÁRATE!</div>
                 </div>
 
-                <!-- PUNCH HIT SCORE BANNER OVERLAY -->
                 <div id="punchBanner" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 pointer-events-none opacity-0 z-20 text-center transition-opacity duration-300">
                     <div id="punchBadge" class="font-orbitron font-black text-7xl md:text-9xl tracking-tight text-red-500 text-glow-red animate-pop">000</div>
                     <div id="punchSubtitle" class="font-orbitron text-sm md:text-xl font-bold text-amber-400 text-glow-amber uppercase tracking-wider mt-1 px-4 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/70 inline-block">
@@ -285,7 +272,6 @@
                     </div>
                 </div>
 
-                <!-- INITIAL CAMERA OVERLAY PROMPT -->
                 <div id="startOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-30 transition-opacity">
                     <div class="w-16 h-16 theme-chip border rounded-2xl flex items-center justify-center mb-4">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -294,7 +280,7 @@
                     </div>
                     <h2 class="font-orbitron font-bold text-xl md:text-2xl text-slate-100 mb-2">Máquina de Boxeo con IA</h2>
                     <p class="text-xs md:text-sm text-slate-300 max-w-md mb-6">
-                        Detecta tus muñecas en tiempo real e ignora el movimiento del fondo. Colócate de forma que se vean tus hombros y brazos.
+                        Calibrada por ancho de hombros y extensión de codo en 3D. Funciona a cualquier distancia de la cámara y detecta tanto rectos frontales como ganchos.
                     </p>
                     <button id="startCamBtn" disabled class="px-8 py-3.5 theme-btn-primary disabled:opacity-40 font-orbitron font-extrabold text-sm rounded-xl transition-all">
                         CARGANDO IA...
@@ -304,7 +290,6 @@
             </div>
         </div>
 
-        <!-- DASHBOARD & GAMEPLAY CONTROLS -->
         <div class="lg:col-span-4 flex flex-col gap-3">
             
             <div class="glass-panel p-4 rounded-2xl flex flex-col">
@@ -348,7 +333,7 @@
 
                 <div class="w-full bg-slate-950/60 p-2.5 rounded-xl border border-slate-700/60">
                     <div class="flex justify-between text-[10px] font-semibold text-slate-300 mb-1">
-                        <span>VELOCIDAD DE PUÑO</span>
+                        <span>POTENCIA BIOMECÁNICA 3D</span>
                         <span id="motionValText" class="theme-text font-bold">0%</span>
                     </div>
                     <div class="w-full h-2.5 bg-slate-900/80 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
@@ -365,7 +350,7 @@
 
                 <div class="flex flex-col gap-1">
                     <div class="flex justify-between text-xs font-medium">
-                        <span class="text-slate-200">Multiplicador de Velocidad</span>
+                        <span class="text-slate-200">Multiplicador de Potencia</span>
                         <span id="sensitivityVal" class="theme-text font-bold">1.0x</span>
                     </div>
                     <input type="range" id="sensitivitySlider" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-800/80 rounded-lg appearance-none cursor-pointer">
@@ -386,7 +371,6 @@
         </div>
     </main>
 
-    <!-- MODALES -->
     <div id="nameModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
         <div class="glass-panel max-w-md w-full p-6 rounded-2xl border theme-border shadow-2xl text-center flex flex-col items-center relative z-20">
             <h2 class="font-orbitron font-extrabold text-xl md:text-2xl text-slate-100 mb-1">REGISTRO DE PELEADOR</h2>
@@ -455,13 +439,13 @@
                 "No estuvo mal, pero falta proteína 🥩",
                 "Buen susto le diste al aire 🔥",
                 "Golpe respetable, nivel sparring 💪",
-                "Ya despertaste al vecino  👊"
+                "Ya despertaste al vecino de abajo 👊"
             ],
             heavy: [
                 "¡LO MANDASTE A DORMIR SIN CENA! 💥",
                 "¡Llamen a una ambulancia... pero no para ti! 🚑",
                 "¡Ese golpe reinició el Wi-Fi! 📡",
-                "¡Puro poder estilo Canelo! 🏆",
+                "¡Al canelo no le han sabido pegar ! 🏆",
                 "¡Casi rompes la pantalla, tranquilo Tyson! 🦍"
             ]
         };
@@ -477,7 +461,6 @@
         bgMusic.volume = BG_BASE_VOLUME;
         winPrizeAudio.volume = 1.0;
 
-        // Restaurar volumen normal de la música al terminar el sonido del premio
         winPrizeAudio.addEventListener('ended', () => {
             bgMusic.volume = BG_BASE_VOLUME;
         });
@@ -500,7 +483,6 @@
             playWinPrize() {
                 if (this.muted) return;
                 this.init();
-                // Bajar la música de fondo (ducking) para que el premio resalte fuerte
                 bgMusic.volume = 0.05;
                 winPrizeAudio.currentTime = 0;
                 winPrizeAudio.play().catch(() => {
@@ -648,7 +630,9 @@
             lastFpsUpdate: performance.now(),
             lastVideoTime: -1,
             prevTimestamp: performance.now(),
-            prevWrists: { left: null, right: null },
+            smoothWrists: { left: null, right: null },
+            prevSmoothedWrists: { left: null, right: null },
+            speedBuffers: { left: [0, 0], right: [0, 0] },
             trails: { left: [], right: [] },
             bgType: localStorage.getItem('ko_bg_type') === 'rosa' ? 'rosa' : 'azul'
         };
@@ -668,10 +652,10 @@
         const statusText = document.getElementById('statusText');
         const fpsVal = document.getElementById('fpsVal');
         const latencyVal = document.getElementById('latencyVal');
+        const elbowVal = document.getElementById('elbowVal');
         const toggleBgBtn = document.getElementById('toggleBgBtn');
         const bgNameText = document.getElementById('bgNameText');
 
-        // Aplicar fondo y tema neón (Azul o Rosa)
         function applyBackgroundAndTheme() {
             if (state.bgType === 'azul') {
                 document.body.style.backgroundImage = "url('abrazosbg.jpg')";
@@ -710,15 +694,18 @@
                 );
                 poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
                         delegate: "GPU"
                     },
                     runningMode: "VIDEO",
-                    numPoses: 1
+                    numPoses: 1,
+                    minPoseDetectionConfidence: 0.65,
+                    minPosePresenceConfidence: 0.65,
+                    minTrackingConfidence: 0.65
                 });
                 startCamBtn.disabled = false;
                 startCamBtn.textContent = "INICIAR CÁMARA";
-                statusText.textContent = "IA LISTA";
+                statusText.textContent = "IA FULL LISTA";
             } catch (err) {
                 console.error(err);
                 statusText.textContent = "Error al cargar IA";
@@ -753,12 +740,123 @@
             }
         }
 
+        function computeElbowAngle3D(shoulder, elbow, wrist) {
+            if (!shoulder || !elbow || !wrist) return 0;
+            const v1 = {
+                x: shoulder.x - elbow.x,
+                y: shoulder.y - elbow.y,
+                z: (shoulder.z - elbow.z) * 0.55
+            };
+            const v2 = {
+                x: wrist.x - elbow.x,
+                y: wrist.y - elbow.y,
+                z: (wrist.z - elbow.z) * 0.55
+            };
+            const dot = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+            const mag1 = Math.hypot(v1.x, v1.y, v1.z);
+            const mag2 = Math.hypot(v2.x, v2.y, v2.z);
+            if (mag1 === 0 || mag2 === 0) return 0;
+            const cosAngle = Math.min(1, Math.max(-1, dot / (mag1 * mag2)));
+            return Math.acos(cosAngle) * (180 / Math.PI);
+        }
+
+        function getShoulderScale(leftShoulder, rightShoulder) {
+            if (leftShoulder && rightShoulder && leftShoulder.visibility > 0.6 && rightShoulder.visibility > 0.6) {
+                const dist = Math.hypot(leftShoulder.x - rightShoulder.x, leftShoulder.y - rightShoulder.y);
+                return Math.max(0.08, Math.min(0.65, dist));
+            }
+            return 0.24;
+        }
+
+        function computeBiomechanicalPunchPower(side, shoulder, elbow, wrist, shoulderScale, dt) {
+            if (!wrist || wrist.visibility < 0.75 || dt <= 0 || dt > 0.25) {
+                state.smoothWrists[side] = null;
+                state.prevSmoothedWrists[side] = null;
+                state.speedBuffers[side] = [0, 0];
+                state.trails[side] = [];
+                return { power: 0, angle: 0 };
+            }
+
+            const alpha = 0.62;
+            const prevSmooth = state.smoothWrists[side];
+            const smoothed = prevSmooth ? {
+                x: alpha * wrist.x + (1 - alpha) * prevSmooth.x,
+                y: alpha * wrist.y + (1 - alpha) * prevSmooth.y,
+                z: alpha * wrist.z + (1 - alpha) * prevSmooth.z
+            } : { x: wrist.x, y: wrist.y, z: wrist.z };
+
+            state.smoothWrists[side] = smoothed;
+
+            const prev = state.prevSmoothedWrists[side];
+            state.prevSmoothedWrists[side] = smoothed;
+
+            const angle = computeElbowAngle3D(shoulder, elbow, wrist);
+
+            if (!prev) return { power: 0, angle };
+
+            const dx = (smoothed.x - prev.x) / shoulderScale;
+            const dy = (smoothed.y - prev.y) / shoulderScale;
+            const dz = ((smoothed.z - prev.z) * 0.55) / shoulderScale;
+
+            const normalizedDist3D = Math.hypot(dx, dy, dz);
+            const deadzone = 0.045;
+
+            if (normalizedDist3D < deadzone) {
+                state.speedBuffers[side].push(0);
+                state.speedBuffers[side].shift();
+                return { power: 0, angle };
+            }
+
+            const normalizedVelocity = (normalizedDist3D - deadzone) / dt;
+
+            let extensionFactor = 1.0;
+            if (angle > 0) {
+                if (angle < 105) {
+                    extensionFactor = 0.55;
+                } else if (angle >= 150) {
+                    extensionFactor = 1.22;
+                } else {
+                    extensionFactor = 0.85 + ((angle - 105) / 45) * 0.37;
+                }
+            }
+
+            const rawPower = normalizedVelocity * 6.2 * extensionFactor * state.sensitivity;
+
+            state.speedBuffers[side].push(rawPower);
+            state.speedBuffers[side].shift();
+
+            const filteredPower = (state.speedBuffers[side][0] * 0.35) + (state.speedBuffers[side][1] * 0.65);
+            return { power: filteredPower, angle };
+        }
+
+        function drawArmSkeleton(shoulder, elbow, wrist, color) {
+            if (!shoulder || !elbow || !wrist) return;
+            if (shoulder.visibility < 0.6 || elbow.visibility < 0.6 || wrist.visibility < 0.6) return;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(shoulder.x * canvas.width, shoulder.y * canvas.height);
+            ctx.lineTo(elbow.x * canvas.width, elbow.y * canvas.height);
+            ctx.lineTo(wrist.x * canvas.width, wrist.y * canvas.height);
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(elbow.x * canvas.width, elbow.y * canvas.height, 5, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.restore();
+        }
+
         function processFrameLoop(timestamp) {
             if (!state.isStreaming) return;
 
             ctx.drawImage(webcam, 0, 0, canvas.width, canvas.height);
 
             let speedPercent = 0;
+            let activeAngle = 0;
 
             if (poseLandmarker && webcam.currentTime !== state.lastVideoTime) {
                 const t0 = performance.now();
@@ -770,24 +868,45 @@
                 latencyVal.textContent = `${(performance.now() - t0).toFixed(1)} ms`;
 
                 if (results.landmarks && results.landmarks.length > 0) {
-                    const landmarks = results.landmarks[0];
-                    const leftWrist = landmarks[15];
-                    const rightWrist = landmarks[16];
+                    const lm = results.landmarks[0];
+                    const lShoulder = lm[11];
+                    const rShoulder = lm[12];
+                    const lElbow = lm[13];
+                    const rElbow = lm[14];
+                    const lWrist = lm[15];
+                    const rWrist = lm[16];
 
-                    const leftSpeed = computeWristSpeed('left', leftWrist, dt);
-                    const rightSpeed = computeWristSpeed('right', rightWrist, dt);
+                    const shoulderScale = getShoulderScale(lShoulder, rShoulder);
 
-                    speedPercent = Math.max(leftSpeed, rightSpeed);
+                    const leftMetrics = computeBiomechanicalPunchPower('left', lShoulder, lElbow, lWrist, shoulderScale, dt);
+                    const rightMetrics = computeBiomechanicalPunchPower('right', rShoulder, rElbow, rWrist, shoulderScale, dt);
+
+                    if (leftMetrics.power >= rightMetrics.power) {
+                        speedPercent = leftMetrics.power;
+                        activeAngle = leftMetrics.angle;
+                    } else {
+                        speedPercent = rightMetrics.power;
+                        activeAngle = rightMetrics.angle;
+                    }
 
                     const primaryNeon = state.bgType === 'rosa' ? '#ec4899' : '#06b6d4';
                     const secondaryNeon = state.bgType === 'rosa' ? '#d946ef' : '#f59e0b';
 
-                    drawWristHUD(leftWrist, leftSpeed, primaryNeon, 'left');
-                    drawWristHUD(rightWrist, rightSpeed, secondaryNeon, 'right');
+                    drawArmSkeleton(lShoulder, lElbow, lWrist, primaryNeon);
+                    drawArmSkeleton(rShoulder, rElbow, rWrist, secondaryNeon);
+
+                    drawWristHUD(lWrist, leftMetrics.power, primaryNeon, 'left');
+                    drawWristHUD(rWrist, rightMetrics.power, secondaryNeon, 'right');
                 } else {
-                    state.prevWrists.left = null;
-                    state.prevWrists.right = null;
+                    state.smoothWrists.left = null;
+                    state.smoothWrists.right = null;
+                    state.prevSmoothedWrists.left = null;
+                    state.prevSmoothedWrists.right = null;
                 }
+            }
+
+            if (activeAngle > 0) {
+                elbowVal.textContent = `${Math.round(activeAngle)}°`;
             }
 
             updateMotionMeter(speedPercent);
@@ -809,28 +928,6 @@
             }
 
             requestAnimationFrame(processFrameLoop);
-        }
-
-        function computeWristSpeed(side, current, dt) {
-            if (!current || current.visibility < 0.75 || dt <= 0) {
-                state.prevWrists[side] = null;
-                state.trails[side] = [];
-                return 0;
-            }
-
-            const prev = state.prevWrists[side];
-            state.prevWrists[side] = { x: current.x, y: current.y };
-
-            if (!prev) return 0;
-
-            const dx = current.x - prev.x;
-            const dy = current.y - prev.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < 0.015) return 0;
-
-            const velocityPerSec = (dist - 0.015) / dt;
-            return velocityPerSec * 28 * state.sensitivity;
         }
 
         function drawWristHUD(wrist, speed, color, side) {
@@ -942,7 +1039,7 @@
                 const peak = state.peakScoreInMeasurement;
                 let score = 0;
                 if (peak >= state.threshold) {
-                    const ratio = Math.min((peak - state.threshold) / (110 - state.threshold), 1.0);
+                    const ratio = Math.min((peak - state.threshold) / (105 - state.threshold), 1.0);
                     score = Math.floor(180 + (ratio * 819));
                 } else if (peak > 2) {
                     score = Math.floor((peak / state.threshold) * 150);
@@ -969,7 +1066,7 @@
                 rating = getRandomPhrase('medium');
                 colorClass = "text-amber-400";
             } else if (score === 999) {
-                rating = "¡MÁXIMO PODER 999! ¡K.O. LEGENDARIO! 👑";
+                rating = "¡MÁXIMO PODER 999! ¡K.O. LEGENDARIO! 🌈👑";
                 colorClass = "text-amber-300";
                 triggerRgbJackpot();
             } else {
